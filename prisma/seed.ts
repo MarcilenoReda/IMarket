@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 /**
  * Seeds a realistic, internally-consistent demo dataset.
  * Run with: npx prisma db seed   (or: npm run db:seed)
