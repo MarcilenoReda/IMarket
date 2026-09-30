@@ -1,5 +1,10 @@
 import type { Address } from '@prisma/client';
-import type { AddressInput, UpdateProfileInput } from '../../shared/schemas/user.js';
+import bcrypt from 'bcryptjs';
+import type {
+  AddressInput,
+  ChangeEmailInput,
+  UpdateProfileInput,
+} from '../../shared/schemas/user.js';
 import type { AddressDTO } from '../../shared/types.js';
 import { Errors } from '../lib/errors.js';
 import { prisma } from '../lib/prisma.js';
@@ -17,6 +22,31 @@ export async function updateProfile(userId: string, input: UpdateProfileInput) {
     select: sessionUserSelect,
   });
   return toSessionUser(user);
+}
+
+/** Changing the login email requires re-entering the current password. */
+export async function changeEmail(userId: string, input: ChangeEmailInput) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { passwordHash: true, email: true },
+  });
+  if (!user || !(await bcrypt.compare(input.currentPassword, user.passwordHash))) {
+    throw Errors.validation({ currentPassword: ['Current password is incorrect.'] });
+  }
+  const email = input.email.toLowerCase();
+  if (email === user.email)
+    throw Errors.validation({ email: ['This is already your email address.'] });
+  const taken = await prisma.user.findFirst({
+    where: { email: { equals: email, mode: 'insensitive' }, NOT: { id: userId } },
+    select: { id: true },
+  });
+  if (taken) throw Errors.validation({ email: ['An account with this email already exists.'] });
+  const updated = await prisma.user.update({
+    where: { id: userId },
+    data: { email },
+    select: sessionUserSelect,
+  });
+  return toSessionUser(updated);
 }
 
 const toAddressDTO = (a: Address): AddressDTO => ({
@@ -41,7 +71,10 @@ export async function listAddresses(userId: string) {
   return rows.map(toAddressDTO);
 }
 
-type ParsedAddress = Omit<AddressInput, 'country' | 'isDefault'> & { country: string; isDefault: boolean };
+type ParsedAddress = Omit<AddressInput, 'country' | 'isDefault'> & {
+  country: string;
+  isDefault: boolean;
+};
 
 export async function createAddress(userId: string, input: ParsedAddress) {
   return prisma.$transaction(async (tx) => {
@@ -60,10 +93,18 @@ export async function updateAddress(userId: string, id: string, input: ParsedAdd
   const existing = await prisma.address.findFirst({ where: { id, userId } });
   if (!existing) throw Errors.notFound('Address');
   return prisma.$transaction(async (tx) => {
-    if (input.isDefault) await tx.address.updateMany({ where: { userId, id: { not: id } }, data: { isDefault: false } });
+    if (input.isDefault)
+      await tx.address.updateMany({
+        where: { userId, id: { not: id } },
+        data: { isDefault: false },
+      });
     const a = await tx.address.update({
       where: { id },
-      data: { ...input, line2: input.line2 ?? null, isDefault: input.isDefault || existing.isDefault },
+      data: {
+        ...input,
+        line2: input.line2 ?? null,
+        isDefault: input.isDefault || existing.isDefault,
+      },
     });
     return toAddressDTO(a);
   });

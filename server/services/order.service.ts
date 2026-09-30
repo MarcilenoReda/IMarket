@@ -5,7 +5,12 @@ import type { AuthUser } from '../types.js';
 import { Errors } from '../lib/errors.js';
 import { pageMeta, skipTake } from '../lib/http.js';
 import { prisma, type Tx } from '../lib/prisma.js';
-import { orderDetailInclude, orderSummaryInclude, toOrderDetail, toOrderSummary } from '../serializers/order.js';
+import {
+  orderDetailInclude,
+  orderSummaryInclude,
+  toOrderDetail,
+  toOrderSummary,
+} from '../serializers/order.js';
 import { releaseStock } from './inventory.service.js';
 
 function orderFilters(query: OrderQuery): Prisma.OrderWhereInput {
@@ -47,7 +52,8 @@ export async function getOrderFor(user: AuthUser, id: string) {
   const order = await prisma.order.findUnique({ where: { id }, include: orderDetailInclude });
   if (!order) throw Errors.notFound('Order');
   if (order.buyerId === user.id) return toOrderDetail(order, 'buyer');
-  if (user.sellerProfileId && order.sellerId === user.sellerProfileId) return toOrderDetail(order, 'seller');
+  if (user.sellerProfileId && order.sellerId === user.sellerProfileId)
+    return toOrderDetail(order, 'seller');
   if (user.role === 'ADMIN') return toOrderDetail(order, 'admin');
   // 404 rather than 403 so order ids cannot be probed.
   throw Errors.notFound('Order');
@@ -65,11 +71,21 @@ async function transition(
   changedById: string,
   note: string | null,
 ) {
-  const { count } = await tx.order.updateMany({ where: { id: orderId, status: from }, data: { status: to } });
-  if (count === 0) throw Errors.conflict('This order was updated by someone else. Refresh and try again.', 'ORDER_CHANGED');
+  const { count } = await tx.order.updateMany({
+    where: { id: orderId, status: from },
+    data: { status: to },
+  });
+  if (count === 0)
+    throw Errors.conflict(
+      'This order was updated by someone else. Refresh and try again.',
+      'ORDER_CHANGED',
+    );
   await tx.orderStatusEvent.create({ data: { orderId, status: to, note, changedById } });
   if (to === 'CANCELLED') {
-    const items = await tx.orderItem.findMany({ where: { orderId }, select: { productId: true, quantity: true } });
+    const items = await tx.orderItem.findMany({
+      where: { orderId },
+      select: { productId: true, quantity: true },
+    });
     await releaseStock(tx, items);
     await markRefundIfFullyCancelled(tx, orderId);
   }
@@ -79,7 +95,9 @@ async function transition(
 async function markRefundIfFullyCancelled(tx: Tx, orderId: string) {
   const order = await tx.order.findUnique({
     where: { id: orderId },
-    select: { payment: { select: { id: true, status: true, orders: { select: { status: true } } } } },
+    select: {
+      payment: { select: { id: true, status: true, orders: { select: { status: true } } } },
+    },
   });
   const payment = order?.payment;
   if (!payment) return;
@@ -87,7 +105,10 @@ async function markRefundIfFullyCancelled(tx: Tx, orderId: string) {
   if (allCancelled && payment.status === 'SUCCEEDED') {
     await tx.payment.update({ where: { id: payment.id }, data: { status: 'REFUNDED' } });
   } else if (allCancelled && payment.status === 'PENDING') {
-    await tx.payment.update({ where: { id: payment.id }, data: { status: 'FAILED', failureReason: 'Order cancelled before payment.' } });
+    await tx.payment.update({
+      where: { id: payment.id },
+      data: { status: 'FAILED', failureReason: 'Order cancelled before payment.' },
+    });
   }
 }
 
@@ -112,9 +133,13 @@ export async function updateStatusAsSeller(
   const order = await prisma.order.findUnique({ where: { id: orderId } });
   const isAdmin = user.role === 'ADMIN';
   // Sellers can only touch orders that belong to their store.
-  if (!order || (!isAdmin && order.sellerId !== user.sellerProfileId)) throw Errors.notFound('Order');
+  if (!order || (!isAdmin && order.sellerId !== user.sellerProfileId))
+    throw Errors.notFound('Order');
   if (!SELLER_STATUS_TRANSITIONS[order.status].includes(to)) {
-    throw Errors.conflict(`An order that is ${order.status.toLowerCase()} cannot be marked ${to.toLowerCase()}.`, 'INVALID_STATUS_TRANSITION');
+    throw Errors.conflict(
+      `An order that is ${order.status.toLowerCase()} cannot be marked ${to.toLowerCase()}.`,
+      'INVALID_STATUS_TRANSITION',
+    );
   }
   await prisma.$transaction(async (tx) => {
     await transition(tx, orderId, order.status, to, user.id, note ?? null);

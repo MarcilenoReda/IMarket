@@ -6,7 +6,9 @@ import type { AppEnv } from '../types.js';
 
 function allowedOrigins(): string[] {
   const { APP_URL, CORS_ORIGINS } = env();
-  const extra = CORS_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean);
+  const extra = CORS_ORIGINS.split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
   const origins = [new URL(APP_URL).origin, ...extra];
   if (process.env.VERCEL_URL) origins.push(`https://${process.env.VERCEL_URL}`);
   if (process.env.VERCEL_BRANCH_URL) origins.push(`https://${process.env.VERCEL_BRANCH_URL}`);
@@ -35,7 +37,7 @@ export const originCheck: MiddlewareHandler<AppEnv> = async (c, next) => {
     return next();
   }
   const host = c.req.header('x-forwarded-host') ?? c.req.header('host');
-  let sameHost = false;
+  let sameHost: boolean;
   try {
     sameHost = new URL(origin).host === host;
   } catch {

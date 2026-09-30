@@ -57,7 +57,8 @@ export async function listProducts(query: ProductQuery) {
   if (query.condition?.length) and.push({ condition: { in: query.condition } });
   if (query.minPrice !== undefined) and.push({ price: { gte: query.minPrice } });
   if (query.maxPrice !== undefined) and.push({ price: { lte: query.maxPrice } });
-  if (query.minRating !== undefined && query.minRating > 0) and.push({ ratingAvg: { gte: query.minRating } });
+  if (query.minRating !== undefined && query.minRating > 0)
+    and.push({ ratingAvg: { gte: query.minRating } });
   if (query.inStock === true) and.push({ quantity: { gt: 0 } });
   if (query.inStock === false) and.push({ quantity: 0 });
   if (query.exclude) and.push({ id: { not: query.exclude } });
@@ -78,7 +79,12 @@ export async function listProducts(query: ProductQuery) {
 export async function getProductDetail(id: string, viewer: AuthUser | null) {
   const product = await prisma.product.findUnique({
     where: { id },
-    include: { ...productFullInclude, seller: { select: { id: true, storeName: true, userId: true, user: { select: { status: true } } } } },
+    include: {
+      ...productFullInclude,
+      seller: {
+        select: { id: true, storeName: true, userId: true, user: { select: { status: true } } },
+      },
+    },
   });
   if (!product) throw Errors.notFound('Product');
   if (product.deletedAt) {
@@ -136,7 +142,10 @@ export async function getRelatedProducts(id: string, limit = 8) {
 }
 
 async function assertCategory(categoryId: string) {
-  const exists = await prisma.category.findUnique({ where: { id: categoryId }, select: { id: true } });
+  const exists = await prisma.category.findUnique({
+    where: { id: categoryId },
+    select: { id: true },
+  });
   if (!exists) throw Errors.validation({ categoryId: ['Select a valid category.'] });
 }
 
@@ -150,7 +159,10 @@ function imageCreateData(images: NonNullable<CreateProductInput['images']>, titl
   }));
 }
 
-export async function createProduct(sellerId: string, input: CreateProductInput & { price: number; quantity: number }) {
+export async function createProduct(
+  sellerId: string,
+  input: CreateProductInput & { price: number; quantity: number },
+) {
   await assertCategory(input.categoryId);
   const product = await prisma.product.create({
     data: {
@@ -185,7 +197,11 @@ export async function getOwnedProduct(user: AuthUser, id: string) {
   return product;
 }
 
-export async function updateProduct(user: AuthUser, id: string, input: UpdateProductInput & { price?: number; quantity?: number }) {
+export async function updateProduct(
+  user: AuthUser,
+  id: string,
+  input: UpdateProductInput & { price?: number; quantity?: number },
+) {
   const existing = await getOwnedProduct(user, id);
   if (input.categoryId) await assertCategory(input.categoryId);
   const { images, ...fields } = input;
@@ -225,13 +241,21 @@ export async function updateProduct(user: AuthUser, id: string, input: UpdatePro
 
 export async function updateInventory(user: AuthUser, id: string, quantity: number) {
   await getOwnedProduct(user, id);
-  const p = await prisma.product.update({ where: { id }, data: { quantity }, include: productFullInclude });
+  const p = await prisma.product.update({
+    where: { id },
+    data: { quantity },
+    include: productFullInclude,
+  });
   return toSellerProduct(p);
 }
 
 export async function setActive(user: AuthUser, id: string, isActive: boolean) {
   await getOwnedProduct(user, id);
-  const p = await prisma.product.update({ where: { id }, data: { isActive }, include: productFullInclude });
+  const p = await prisma.product.update({
+    where: { id },
+    data: { isActive },
+    include: productFullInclude,
+  });
   return toSellerProduct(p);
 }
 
@@ -250,7 +274,13 @@ export async function deleteProduct(user: AuthUser, id: string) {
 
 export async function listSellerProducts(sellerId: string, query: SellerProductQuery) {
   const and: Prisma.ProductWhereInput[] = [{ sellerId, deletedAt: null }];
-  if (query.q) and.push({ OR: [{ title: { contains: query.q, mode: 'insensitive' } }, { tags: { has: query.q.toLowerCase() } }] });
+  if (query.q)
+    and.push({
+      OR: [
+        { title: { contains: query.q, mode: 'insensitive' } },
+        { tags: { has: query.q.toLowerCase() } },
+      ],
+    });
   switch (query.status) {
     case 'active':
       and.push({ isActive: true });
@@ -293,14 +323,20 @@ export async function getHomeFeed(userId?: string) {
   let preferredCategoryIds: string[] = [];
   if (userId) {
     const [favs, bought] = await Promise.all([
-      prisma.favorite.findMany({ where: { userId }, select: { product: { select: { categoryId: true } } }, take: 50 }),
+      prisma.favorite.findMany({
+        where: { userId },
+        select: { product: { select: { categoryId: true } } },
+        take: 50,
+      }),
       prisma.orderItem.findMany({
         where: { order: { buyerId: userId } },
         select: { product: { select: { categoryId: true } } },
         take: 50,
       }),
     ]);
-    preferredCategoryIds = Array.from(new Set([...favs, ...bought].map((r) => r.product.categoryId)));
+    preferredCategoryIds = Array.from(
+      new Set([...favs, ...bought].map((r) => r.product.categoryId)),
+    );
   }
   const [featured, recent, recommended] = await Promise.all([
     prisma.product.findMany({

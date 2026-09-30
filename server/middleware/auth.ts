@@ -85,7 +85,11 @@ export function currentUser(c: Context<AppEnv>): AuthUser {
 }
 
 export const requireAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
-  if (!c.get('user')) throw Errors.unauthorized('Your session has expired. Please sign in again.', 'SESSION_REQUIRED');
+  if (!c.get('user'))
+    throw Errors.unauthorized(
+      'Your session has expired. Please sign in again.',
+      'SESSION_REQUIRED',
+    );
   return next();
 };
 

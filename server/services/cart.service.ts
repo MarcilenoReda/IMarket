@@ -10,7 +10,10 @@ const cartInclude = {
     orderBy: { createdAt: 'asc' },
     include: {
       product: {
-        include: { ...productCardInclude, seller: { select: { id: true, storeName: true, user: { select: { status: true } } } } },
+        include: {
+          ...productCardInclude,
+          seller: { select: { id: true, storeName: true, user: { select: { status: true } } } },
+        },
       },
     },
   },
@@ -40,7 +43,10 @@ function toCartDTO(cart: CartWithItems): CartDTO {
     if (!listed) issue = 'UNAVAILABLE';
     else if (p.quantity === 0) issue = 'OUT_OF_STOCK';
     else if (p.quantity < item.quantity) issue = 'INSUFFICIENT_STOCK';
-    const card = toProductCard({ ...p, seller: { id: p.seller.id, storeName: p.seller.storeName } });
+    const card = toProductCard({
+      ...p,
+      seller: { id: p.seller.id, storeName: p.seller.storeName },
+    });
     return {
       id: item.id,
       quantity: item.quantity,
@@ -54,7 +60,12 @@ function toCartDTO(cart: CartWithItems): CartDTO {
   const groupsMap = new Map<string, CartSellerGroupDTO>();
   for (const item of items) {
     const key = item.product.seller.id;
-    const group = groupsMap.get(key) ?? { seller: item.product.seller, items: [], subtotal: 0, shippingFee: 0 };
+    const group = groupsMap.get(key) ?? {
+      seller: item.product.seller,
+      items: [],
+      subtotal: 0,
+      shippingFee: 0,
+    };
     group.items.push(item);
     if (!item.issue) group.subtotal = Math.round((group.subtotal + item.lineTotal) * 100) / 100;
     groupsMap.set(key, group);
@@ -99,7 +110,8 @@ async function loadPurchasableProduct(productId: string, userId: string) {
   if (product.seller.userId === userId) {
     throw Errors.badRequest('You cannot buy your own listing.', 'OWN_PRODUCT');
   }
-  if (product.quantity === 0) throw Errors.conflict('This product is out of stock.', 'OUT_OF_STOCK');
+  if (product.quantity === 0)
+    throw Errors.conflict('This product is out of stock.', 'OUT_OF_STOCK');
   return product;
 }
 

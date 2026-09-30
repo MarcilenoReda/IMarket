@@ -7,7 +7,13 @@ import {
   toggleActiveSchema,
   updateProductSchema,
 } from '../../shared/schemas/product.js';
-import { currentUser, requireActive, requireAuth, requireSeller, sellerIdOf } from '../middleware/auth.js';
+import {
+  currentUser,
+  requireActive,
+  requireAuth,
+  requireSeller,
+  sellerIdOf,
+} from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 import { created, ok, paginated } from '../lib/http.js';
 import { body, params, query } from '../lib/validate.js';
@@ -43,7 +49,12 @@ productRoutes.get('/:id/reviews', async (c) => {
   const { id } = params(c, idParamSchema);
   const { page, pageSize } = query(c, paginationSchema);
   const result = await reviews.listProductReviews(id, page, Math.min(pageSize, 20));
-  return c.json({ success: true as const, data: result.items, meta: result.meta, distribution: result.distribution });
+  return c.json({
+    success: true as const,
+    data: result.items,
+    meta: result.meta,
+    distribution: result.distribution,
+  });
 });
 
 const writeLimiter = rateLimit({ name: 'product-write', limit: 60, windowSec: 60 });

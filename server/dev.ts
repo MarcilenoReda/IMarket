@@ -17,4 +17,6 @@ root.use('/uploads/*', serveStatic({ root: './' }));
 root.route('/', app);
 
 const port = Number(process.env.API_PORT ?? 3001);
-serve({ fetch: root.fetch, port }, () => logger.info(`MarketHub API listening on http://localhost:${port}/api`));
+serve({ fetch: root.fetch, port }, () =>
+  logger.info(`MarketHub API listening on http://localhost:${port}/api`),
+);

@@ -1,5 +1,10 @@
 import bcrypt from 'bcryptjs';
-import type { ChangePasswordInput, LoginInput, RegisterInput, ResetPasswordInput } from '../../shared/schemas/auth.js';
+import type {
+  ChangePasswordInput,
+  LoginInput,
+  RegisterInput,
+  ResetPasswordInput,
+} from '../../shared/schemas/auth.js';
 import { env } from '../env.js';
 import { generateToken, hashToken } from '../lib/crypto.js';
 import { AppError, Errors } from '../lib/errors.js';
@@ -98,7 +103,11 @@ export async function requestPasswordReset(email: string): Promise<{ devResetUrl
   await prisma.$transaction([
     prisma.passwordResetToken.deleteMany({ where: { userId: user.id, usedAt: null } }),
     prisma.passwordResetToken.create({
-      data: { userId: user.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + RESET_TTL_MS) },
+      data: {
+        userId: user.id,
+        tokenHash: hashToken(token),
+        expiresAt: new Date(Date.now() + RESET_TTL_MS),
+      },
     }),
   ]);
   const url = `${env().APP_URL}/reset-password?token=${encodeURIComponent(token)}`;
@@ -126,8 +135,15 @@ export async function resetPassword(input: ResetPasswordInput) {
   ]);
 }
 
-export async function changePassword(userId: string, currentSessionId: string | null, input: ChangePasswordInput) {
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { passwordHash: true } });
+export async function changePassword(
+  userId: string,
+  currentSessionId: string | null,
+  input: ChangePasswordInput,
+) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { passwordHash: true },
+  });
   if (!user || !(await bcrypt.compare(input.currentPassword, user.passwordHash))) {
     throw Errors.validation({ currentPassword: ['Current password is incorrect.'] });
   }

@@ -13,10 +13,15 @@ export const orderRoutes = new Hono<AppEnv>();
 orderRoutes.use('*', requireAuth);
 
 /** POST /api/orders — checkout the current cart. */
-orderRoutes.post('/', requireActive, rateLimit({ name: 'checkout', limit: 10, windowSec: 60 }), async (c) => {
-  const input = await body(c, checkoutSchema);
-  return created(c, await checkout(currentUser(c).id, input));
-});
+orderRoutes.post(
+  '/',
+  requireActive,
+  rateLimit({ name: 'checkout', limit: 10, windowSec: 60 }),
+  async (c) => {
+    const input = await body(c, checkoutSchema);
+    return created(c, await checkout(currentUser(c).id, input));
+  },
+);
 
 orderRoutes.get('/', async (c) => {
   const q = query(c, orderQuerySchema);

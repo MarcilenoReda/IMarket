@@ -70,7 +70,9 @@ adminRoutes.patch('/orders/:id/status', async (c) => {
 
 // Categories
 adminRoutes.get('/categories', async (c) => ok(c, await categories.listCategories()));
-adminRoutes.post('/categories', async (c) => created(c, await categories.createCategory(await body(c, categorySchema))));
+adminRoutes.post('/categories', async (c) =>
+  created(c, await categories.createCategory(await body(c, categorySchema))),
+);
 adminRoutes.patch('/categories/:id', async (c) => {
   const { id } = params(c, idParamSchema);
   return ok(c, await categories.updateCategory(id, await body(c, categorySchema)));

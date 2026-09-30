@@ -37,7 +37,13 @@ export function createApp() {
     bodyLimit({
       maxSize: LIMITS.maxUploadBytes + 64 * 1024,
       onError: (c) =>
-        c.json({ success: false, error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request is too large.' } }, 413),
+        c.json(
+          {
+            success: false,
+            error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request is too large.' },
+          },
+          413,
+        ),
     }),
   );
   app.use('*', loadSession);
@@ -62,34 +68,71 @@ export function createApp() {
   app.route('/admin', adminRoutes);
 
   app.notFound((c) =>
-    c.json({ success: false, error: { code: 'ROUTE_NOT_FOUND', message: 'API route not found.' } }, 404),
+    c.json(
+      { success: false, error: { code: 'ROUTE_NOT_FOUND', message: 'API route not found.' } },
+      404,
+    ),
   );
 
   // Centralised error handling → consistent { success:false, error:{code,message} } body.
   app.onError((err, c) => {
     if (err instanceof AppError) {
       return c.json(
-        { success: false, error: { code: err.code, message: err.message, ...(err.details && { details: err.details }) } },
+        {
+          success: false,
+          error: {
+            code: err.code,
+            message: err.message,
+            ...(err.details && { details: err.details }),
+          },
+        },
         err.status,
       );
     }
     if (err instanceof HTTPException) {
-      return c.json({ success: false, error: { code: 'HTTP_ERROR', message: err.message } }, err.status);
+      return c.json(
+        { success: false, error: { code: 'HTTP_ERROR', message: err.message } },
+        err.status,
+      );
     }
     if (err instanceof Prisma.PrismaClientKnownRequestError) {
       if (err.code === 'P2002') {
-        return c.json({ success: false, error: { code: 'DUPLICATE', message: 'This record already exists.' } }, 409);
+        return c.json(
+          { success: false, error: { code: 'DUPLICATE', message: 'This record already exists.' } },
+          409,
+        );
       }
       if (err.code === 'P2025') {
-        return c.json({ success: false, error: { code: 'NOT_FOUND', message: 'Resource not found.' } }, 404);
+        return c.json(
+          { success: false, error: { code: 'NOT_FOUND', message: 'Resource not found.' } },
+          404,
+        );
       }
       if (err.code === 'P2003') {
-        return c.json({ success: false, error: { code: 'INVALID_REFERENCE', message: 'A referenced record does not exist.' } }, 400);
+        return c.json(
+          {
+            success: false,
+            error: { code: 'INVALID_REFERENCE', message: 'A referenced record does not exist.' },
+          },
+          400,
+        );
       }
     }
     // CHECK constraint violations surface as raw DB errors (e.g. negative stock race).
-    if (err instanceof Prisma.PrismaClientUnknownRequestError && /violates check constraint/.test(err.message)) {
-      return c.json({ success: false, error: { code: 'CONSTRAINT_VIOLATION', message: 'The request conflicts with current data.' } }, 409);
+    if (
+      err instanceof Prisma.PrismaClientUnknownRequestError &&
+      /violates check constraint/.test(err.message)
+    ) {
+      return c.json(
+        {
+          success: false,
+          error: {
+            code: 'CONSTRAINT_VIOLATION',
+            message: 'The request conflicts with current data.',
+          },
+        },
+        409,
+      );
     }
 
     logger.error('unhandled error', {

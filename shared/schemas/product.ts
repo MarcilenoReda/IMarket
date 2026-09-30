@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { LIMITS, PRODUCT_CONDITIONS, PRODUCT_SORTS } from '../constants.js';
-import { imageUrlSchema, optionalText, paginationSchema, requiredText, uuidSchema } from './common.js';
+import {
+  imageUrlSchema,
+  optionalText,
+  paginationSchema,
+  requiredText,
+  uuidSchema,
+} from './common.js';
 
 const money = z.coerce
   .number({ invalid_type_error: 'Price must be a number.' })
@@ -98,6 +104,8 @@ export type ProductQuery = z.infer<typeof productQuerySchema>;
 export const sellerProductQuerySchema = paginationSchema.extend({
   q: z.string().trim().max(100).optional(),
   status: z.enum(['all', 'active', 'inactive', 'low_stock', 'out_of_stock']).default('all'),
-  sort: z.enum(['newest', 'oldest', 'price_asc', 'price_desc', 'stock_asc', 'stock_desc', 'title']).default('newest'),
+  sort: z
+    .enum(['newest', 'oldest', 'price_asc', 'price_desc', 'stock_asc', 'stock_desc', 'title'])
+    .default('newest'),
 });
 export type SellerProductQuery = z.infer<typeof sellerProductQuerySchema>;

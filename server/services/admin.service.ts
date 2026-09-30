@@ -25,7 +25,12 @@ export async function listUsers(q: {
     }),
   };
   const [rows, total] = await Promise.all([
-    prisma.user.findMany({ where, select: adminUserSelect, orderBy: { createdAt: 'desc' }, ...skipTake(q.page, q.pageSize) }),
+    prisma.user.findMany({
+      where,
+      select: adminUserSelect,
+      orderBy: { createdAt: 'desc' },
+      ...skipTake(q.page, q.pageSize),
+    }),
     prisma.user.count({ where }),
   ]);
   return { items: rows.map(toAdminUser), meta: pageMeta(q.page, q.pageSize, total) };
@@ -51,10 +56,12 @@ export async function getUser(id: string) {
 }
 
 export async function setUserStatus(admin: AuthUser, id: string, status: UserStatus) {
-  if (admin.id === id) throw Errors.badRequest('You cannot change your own account status.', 'SELF_MODIFICATION');
+  if (admin.id === id)
+    throw Errors.badRequest('You cannot change your own account status.', 'SELF_MODIFICATION');
   const user = await prisma.user.findUnique({ where: { id }, select: { role: true } });
   if (!user) throw Errors.notFound('User');
-  if (user.role === 'ADMIN') throw Errors.forbidden('Administrator accounts cannot be restricted here.');
+  if (user.role === 'ADMIN')
+    throw Errors.forbidden('Administrator accounts cannot be restricted here.');
   await prisma.$transaction([
     prisma.user.update({ where: { id }, data: { status } }),
     // Suspension signs the user out everywhere immediately.
@@ -70,16 +77,25 @@ export async function promoteToSeller(id: string) {
     select: { name: true, role: true, status: true, sellerProfile: { select: { id: true } } },
   });
   if (!user) throw Errors.notFound('User');
-  if (user.sellerProfile || user.role !== 'USER') throw Errors.conflict('This user is already a seller.', 'ALREADY_SELLER');
-  if (user.status !== 'ACTIVE') throw Errors.conflict('Only active users can be promoted.', 'USER_NOT_ELIGIBLE');
+  if (user.sellerProfile || user.role !== 'USER')
+    throw Errors.conflict('This user is already a seller.', 'ALREADY_SELLER');
+  if (user.status !== 'ACTIVE')
+    throw Errors.conflict('Only active users can be promoted.', 'USER_NOT_ELIGIBLE');
   await prisma.$transaction([
-    prisma.sellerProfile.create({ data: { userId: id, storeName: `${user.name.split(' ')[0]}'s Store` } }),
+    prisma.sellerProfile.create({
+      data: { userId: id, storeName: `${user.name.split(' ')[0]}'s Store` },
+    }),
     prisma.user.update({ where: { id }, data: { role: 'SELLER' } }),
   ]);
   return getUser(id);
 }
 
-export async function listAdminProducts(q: { page: number; pageSize: number; q?: string; status: 'all' | 'active' | 'inactive' | 'deleted' }) {
+export async function listAdminProducts(q: {
+  page: number;
+  pageSize: number;
+  q?: string;
+  status: 'all' | 'active' | 'inactive' | 'deleted';
+}) {
   const where: Prisma.ProductWhereInput = {
     ...(q.status === 'active' && { isActive: true, deletedAt: null }),
     ...(q.status === 'inactive' && { isActive: false, deletedAt: null }),
@@ -92,7 +108,12 @@ export async function listAdminProducts(q: { page: number; pageSize: number; q?:
     }),
   };
   const [rows, total] = await Promise.all([
-    prisma.product.findMany({ where, include: productCardInclude, orderBy: { createdAt: 'desc' }, ...skipTake(q.page, q.pageSize) }),
+    prisma.product.findMany({
+      where,
+      include: productCardInclude,
+      orderBy: { createdAt: 'desc' },
+      ...skipTake(q.page, q.pageSize),
+    }),
     prisma.product.count({ where }),
   ]);
   return { items: rows.map(toAdminProduct), meta: pageMeta(q.page, q.pageSize, total) };
@@ -102,6 +123,10 @@ export async function listAdminProducts(q: { page: number; pageSize: number; q?:
 export async function moderateProduct(id: string, isActive: boolean) {
   const product = await prisma.product.findFirst({ where: { id, deletedAt: null } });
   if (!product) throw Errors.notFound('Product');
-  const p = await prisma.product.update({ where: { id }, data: { isActive }, include: productCardInclude });
+  const p = await prisma.product.update({
+    where: { id },
+    data: { isActive },
+    include: productCardInclude,
+  });
   return toAdminProduct(p);
 }

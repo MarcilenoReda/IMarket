@@ -27,7 +27,10 @@ export async function refreshProductRating(tx: Tx, productId: string) {
 export async function createReview(userId: string, input: CreateReviewInput & { rating: number }) {
   const item = await prisma.orderItem.findUnique({
     where: { id: input.orderItemId },
-    include: { order: { select: { buyerId: true, status: true } }, review: { select: { id: true } } },
+    include: {
+      order: { select: { buyerId: true, status: true } },
+      review: { select: { id: true } },
+    },
   });
   if (!item || item.order.buyerId !== userId) {
     throw Errors.forbidden('You can only review products you purchased.', 'NOT_PURCHASED');
@@ -35,7 +38,8 @@ export async function createReview(userId: string, input: CreateReviewInput & { 
   if (item.order.status !== 'DELIVERED') {
     throw Errors.conflict('You can review this item once it has been delivered.', 'NOT_DELIVERED');
   }
-  if (item.review) throw Errors.conflict('You have already reviewed this purchase.', 'ALREADY_REVIEWED');
+  if (item.review)
+    throw Errors.conflict('You have already reviewed this purchase.', 'ALREADY_REVIEWED');
 
   return prisma.$transaction(async (tx) => {
     const review = await tx.review.create({

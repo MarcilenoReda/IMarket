@@ -37,7 +37,10 @@ export function toOrderSummary(o: SummaryOrder | DetailOrder): OrderSummaryDTO {
   };
 }
 
-export function toOrderDetail(o: DetailOrder, viewer: 'buyer' | 'seller' | 'admin'): OrderDetailDTO {
+export function toOrderDetail(
+  o: DetailOrder,
+  viewer: 'buyer' | 'seller' | 'admin',
+): OrderDetailDTO {
   return {
     ...toOrderSummary(o),
     subtotal: toNumber(o.subtotal),

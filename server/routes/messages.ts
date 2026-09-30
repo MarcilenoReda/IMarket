@@ -14,7 +14,9 @@ messageRoutes.use('*', requireAuth);
 const sendLimiter = rateLimit({ name: 'messages', limit: 30, windowSec: 60 });
 
 messageRoutes.get('/', async (c) => ok(c, await messages.listConversations(currentUser(c))));
-messageRoutes.get('/unread-count', async (c) => ok(c, { count: await messages.unreadCount(currentUser(c)) }));
+messageRoutes.get('/unread-count', async (c) =>
+  ok(c, { count: await messages.unreadCount(currentUser(c)) }),
+);
 
 messageRoutes.post('/', requireActive, sendLimiter, async (c) => {
   const { productId, body: text } = await body(c, startConversationSchema);

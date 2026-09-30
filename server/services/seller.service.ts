@@ -61,8 +61,10 @@ export async function becomeSeller(userId: string, input: BecomeSellerInput) {
     select: { role: true, status: true, sellerProfile: { select: { id: true } } },
   });
   if (!user) throw Errors.unauthorized();
-  if (user.sellerProfile) throw Errors.conflict('You already have a seller account.', 'ALREADY_SELLER');
-  if (user.status !== 'ACTIVE') throw Errors.forbidden('Restricted accounts cannot become sellers.');
+  if (user.sellerProfile)
+    throw Errors.conflict('You already have a seller account.', 'ALREADY_SELLER');
+  if (user.status !== 'ACTIVE')
+    throw Errors.forbidden('Restricted accounts cannot become sellers.');
 
   return prisma.$transaction(async (tx) => {
     const profile = await tx.sellerProfile.create({
@@ -74,7 +76,8 @@ export async function becomeSeller(userId: string, input: BecomeSellerInput) {
       },
     });
     // Admins keep their ADMIN role; everyone else becomes SELLER.
-    if (user.role === 'USER') await tx.user.update({ where: { id: userId }, data: { role: 'SELLER' } });
+    if (user.role === 'USER')
+      await tx.user.update({ where: { id: userId }, data: { role: 'SELLER' } });
     return profile;
   });
 }

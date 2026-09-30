@@ -38,7 +38,9 @@ export async function checkout(userId: string, input: CheckoutInput): Promise<Ch
               product: {
                 include: {
                   images: { orderBy: { position: 'asc' }, take: 1 },
-                  seller: { select: { id: true, userId: true, user: { select: { status: true } } } },
+                  seller: {
+                    select: { id: true, userId: true, user: { select: { status: true } } },
+                  },
                 },
               },
             },
@@ -59,12 +61,19 @@ export async function checkout(userId: string, input: CheckoutInput): Promise<Ch
           problems[item.id] = [`You cannot buy your own listing "${p.title}".`];
         } else if (p.quantity < item.quantity) {
           problems[item.id] = [
-            p.quantity === 0 ? `"${p.title}" is out of stock.` : `Only ${p.quantity} of "${p.title}" left.`,
+            p.quantity === 0
+              ? `"${p.title}" is out of stock.`
+              : `Only ${p.quantity} of "${p.title}" left.`,
           ];
         }
       }
       if (Object.keys(problems).length) {
-        throw new AppError(409, 'CART_INVALID', 'Some items in your cart need attention.', problems);
+        throw new AppError(
+          409,
+          'CART_INVALID',
+          'Some items in your cart need attention.',
+          problems,
+        );
       }
 
       // Group by seller → one order per seller.
@@ -140,7 +149,10 @@ export async function checkout(userId: string, input: CheckoutInput): Promise<Ch
       }
 
       // 5. Clear cart.
-      const cartSnapshot = cart.items.map((i) => ({ productId: i.productId, quantity: i.quantity }));
+      const cartSnapshot = cart.items.map((i) => ({
+        productId: i.productId,
+        quantity: i.quantity,
+      }));
       await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
 
       return { payment, orders, cartSnapshot };
@@ -160,7 +172,11 @@ export async function checkout(userId: string, input: CheckoutInput): Promise<Ch
     });
   } catch (err) {
     logger.error('payment gateway error', { err, paymentId: payment.id });
-    result = { status: 'FAILED' as const, providerRef: null, failureReason: 'Payment service error.' };
+    result = {
+      status: 'FAILED' as const,
+      providerRef: null,
+      failureReason: 'Payment service error.',
+    };
   }
 
   // Step 3 — persist the outcome.
@@ -193,7 +209,7 @@ export async function checkout(userId: string, input: CheckoutInput): Promise<Ch
     throw new AppError(
       402,
       'PAYMENT_FAILED',
-      `${result.failureReason ?? 'Payment failed.'} Your cart has been restored and no order was placed.`,
+      `${result.failureReason ?? 'Payment failed.'} Nothing was charged, your cart has been restored and the attempt is recorded as a cancelled order.`,
     );
   }
 

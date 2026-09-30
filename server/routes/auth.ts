@@ -7,7 +7,12 @@ import {
   resetPasswordSchema,
 } from '../../shared/schemas/auth.js';
 import { idParamSchema } from '../../shared/schemas/common.js';
-import { clearSessionCookie, currentUser, requireAuth, setSessionCookie } from '../middleware/auth.js';
+import {
+  clearSessionCookie,
+  currentUser,
+  requireAuth,
+  setSessionCookie,
+} from '../middleware/auth.js';
 import { clientIp, rateLimit } from '../middleware/rateLimit.js';
 import { ok, created } from '../lib/http.js';
 import { Errors } from '../lib/errors.js';
@@ -25,7 +30,12 @@ const meta = (c: Parameters<typeof clientIp>[0]) => ({
 
 // Brute-force protection: per-IP limits on credential endpoints.
 const authLimiter = rateLimit({ name: 'auth', limit: 10, windowSec: 60, key: (c) => clientIp(c) });
-const resetLimiter = rateLimit({ name: 'reset', limit: 5, windowSec: 15 * 60, key: (c) => clientIp(c) });
+const resetLimiter = rateLimit({
+  name: 'reset',
+  limit: 5,
+  windowSec: 15 * 60,
+  key: (c) => clientIp(c),
+});
 
 authRoutes.post('/register', authLimiter, async (c) => {
   const input = await body(c, registerSchema);

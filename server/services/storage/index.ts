@@ -18,7 +18,11 @@ export interface StoredObject {
  */
 export interface StorageProvider {
   readonly name: string;
-  upload(file: { bytes: Uint8Array<ArrayBuffer>; contentType: string; filename: string }): Promise<StoredObject>;
+  upload(file: {
+    bytes: Uint8Array<ArrayBuffer>;
+    contentType: string;
+    filename: string;
+  }): Promise<StoredObject>;
   remove(storageKey: string): Promise<void>;
 }
 
@@ -61,7 +65,9 @@ class CloudinaryStorage implements StorageProvider {
       .sort()
       .map((k) => `${k}=${params[k]}`)
       .join('&');
-    return createHash('sha1').update(toSign + this.secret).digest('hex');
+    return createHash('sha1')
+      .update(toSign + this.secret)
+      .digest('hex');
   }
 
   async upload(file: { bytes: Uint8Array<ArrayBuffer>; contentType: string; filename: string }) {
@@ -126,7 +132,9 @@ export function getStorage(): StorageProvider | null {
 }
 
 /** Best-effort cleanup of objects no longer referenced by any ProductImage. */
-export async function removeStoredImages(images: { provider: string; storageKey: string | null }[]) {
+export async function removeStoredImages(
+  images: { provider: string; storageKey: string | null }[],
+) {
   const storage = getStorage();
   if (!storage) return;
   await Promise.all(

@@ -15,8 +15,10 @@ export class AppError extends Error {
 
 export const Errors = {
   badRequest: (message = 'Bad request.', code = 'BAD_REQUEST') => new AppError(400, code, message),
-  validation: (details: Record<string, string[]>, message = 'Please check the highlighted fields.') =>
-    new AppError(422, 'VALIDATION_ERROR', message, details),
+  validation: (
+    details: Record<string, string[]>,
+    message = 'Please check the highlighted fields.',
+  ) => new AppError(422, 'VALIDATION_ERROR', message, details),
   unauthorized: (message = 'Please sign in to continue.', code = 'UNAUTHORIZED') =>
     new AppError(401, code, message),
   forbidden: (message = 'You do not have permission to do that.', code = 'FORBIDDEN') =>

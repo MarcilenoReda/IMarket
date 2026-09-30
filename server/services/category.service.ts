@@ -25,7 +25,11 @@ type ParsedCategory = Omit<CategoryInput, 'sortOrder'> & { sortOrder: number };
 
 export async function createCategory(input: ParsedCategory) {
   try {
-    return toCategoryDTO(await prisma.category.create({ data: { ...input, description: input.description ?? null, icon: input.icon ?? null } }));
+    return toCategoryDTO(
+      await prisma.category.create({
+        data: { ...input, description: input.description ?? null, icon: input.icon ?? null },
+      }),
+    );
   } catch (err) {
     throw uniqueViolation(err);
   }
@@ -36,7 +40,10 @@ export async function updateCategory(id: string, input: ParsedCategory) {
   if (!existing) throw Errors.notFound('Category');
   try {
     return toCategoryDTO(
-      await prisma.category.update({ where: { id }, data: { ...input, description: input.description ?? null, icon: input.icon ?? null } }),
+      await prisma.category.update({
+        where: { id },
+        data: { ...input, description: input.description ?? null, icon: input.icon ?? null },
+      }),
     );
   } catch (err) {
     throw uniqueViolation(err);

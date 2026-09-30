@@ -1,7 +1,13 @@
 import { Hono } from 'hono';
 import { idParamSchema } from '../../shared/schemas/common.js';
-import { addressSchema, becomeSellerSchema, updateProfileSchema } from '../../shared/schemas/user.js';
+import {
+  addressSchema,
+  becomeSellerSchema,
+  changeEmailSchema,
+  updateProfileSchema,
+} from '../../shared/schemas/user.js';
 import { currentUser, requireActive, requireAuth } from '../middleware/auth.js';
+import { rateLimit } from '../middleware/rateLimit.js';
 import { created, ok } from '../lib/http.js';
 import { body, params } from '../lib/validate.js';
 import * as account from '../services/account.service.js';
@@ -16,6 +22,15 @@ userRoutes.patch('/me', async (c) => {
   const input = await body(c, updateProfileSchema);
   return ok(c, { user: await account.updateProfile(currentUser(c).id, input) });
 });
+
+userRoutes.post(
+  '/me/email',
+  rateLimit({ name: 'change-email', limit: 5, windowSec: 900 }),
+  async (c) => {
+    const input = await body(c, changeEmailSchema);
+    return ok(c, { user: await account.changeEmail(currentUser(c).id, input) });
+  },
+);
 
 userRoutes.get('/me/addresses', async (c) => ok(c, await account.listAddresses(currentUser(c).id)));
 

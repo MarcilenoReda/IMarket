@@ -15,7 +15,10 @@ export async function listFavorites(userId: string, page: number, pageSize: numb
     }),
     prisma.favorite.count({ where }),
   ]);
-  return { items: rows.map((f) => toProductCard(f.product)), meta: pageMeta(page, pageSize, total) };
+  return {
+    items: rows.map((f) => toProductCard(f.product)),
+    meta: pageMeta(page, pageSize, total),
+  };
 }
 
 export async function favoriteIds(userId: string) {
@@ -24,7 +27,10 @@ export async function favoriteIds(userId: string) {
 }
 
 export async function addFavorite(userId: string, productId: string) {
-  const product = await prisma.product.findFirst({ where: { id: productId, deletedAt: null }, select: { id: true } });
+  const product = await prisma.product.findFirst({
+    where: { id: productId, deletedAt: null },
+    select: { id: true },
+  });
   if (!product) throw Errors.notFound('Product');
   try {
     await prisma.favorite.create({ data: { userId, productId } });
