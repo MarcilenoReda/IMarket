@@ -25,10 +25,13 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          react: ['react', 'react-dom', 'react-router'],
-          query: ['@tanstack/react-query'],
-          charts: ['recharts'],
+        // Vendor splitting (Rolldown expects a function).
+        manualChunks(id: string) {
+          if (!id.includes('node_modules')) return undefined;
+          if (/[\\/](react|react-dom|react-router|scheduler)[\\/]/.test(id)) return 'react';
+          if (id.includes('@tanstack')) return 'query';
+          if (/recharts|d3-|victory-vendor/.test(id)) return 'charts';
+          return undefined;
         },
       },
     },
