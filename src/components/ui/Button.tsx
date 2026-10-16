@@ -7,10 +7,10 @@ type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'link'
 type Size = 'sm' | 'md' | 'lg' | 'icon' | 'icon-sm';
 
 const base =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 select-none disabled:pointer-events-none disabled:opacity-50 active:translate-y-px';
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-200 select-none disabled:pointer-events-none disabled:opacity-50 hover:-translate-y-0.5 active:translate-y-px';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-primary text-primary-fg shadow-sm hover:bg-primary-hover',
+  primary: 'bg-primary text-primary-fg shadow-sm hover:bg-primary-hover hover:shadow-md',
   secondary: 'bg-surface-2 text-text hover:bg-surface-3',
   outline: 'border border-border-strong bg-surface text-text hover:bg-surface-2',
   ghost: 'text-text hover:bg-surface-2',

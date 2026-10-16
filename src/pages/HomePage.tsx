@@ -96,22 +96,22 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="border-border bg-surface border-b">
-        <div className="container-app grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:py-20">
-          <div>
-            <p className="border-border bg-bg text-muted inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium">
+      <section className="market-glow border-border overflow-hidden border-b">
+        <div className="container-app grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:py-24">
+          <div className="animate-fade-up">
+            <p className="border-border bg-surface/80 text-muted inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] shadow-sm backdrop-blur">
               <span className="bg-primary size-1.5 rounded-full" aria-hidden="true" /> Your
               neighbourhood marketplace
             </p>
-            <h1 className="mt-5 max-w-xl text-4xl leading-[1.08] font-semibold sm:text-5xl">
-              Buy and sell with people <span className="text-primary">near you.</span>
+            <h1 className="mt-5 max-w-2xl text-4xl leading-[1.02] font-semibold tracking-[-0.04em] sm:text-6xl">
+              Good finds, <span className="text-primary">closer to home.</span>
             </h1>
-            <p className="text-muted mt-4 max-w-lg text-base sm:text-lg">
+            <p className="text-muted mt-5 max-w-lg text-base leading-7 sm:text-lg">
               MarketHub connects local buyers and sellers. Find great deals on new and pre-loved
               items, message sellers directly and check out in a few taps.
             </p>
-            <SearchBar size="lg" className="mt-8 max-w-xl" />
-            <div className="mt-4 flex flex-wrap gap-2" aria-label="Popular categories">
+            <SearchBar size="lg" className="mt-8 max-w-2xl" />
+            <div className="animate-fade-up animate-delay-1 mt-4 flex flex-wrap gap-2" aria-label="Popular categories">
               {(categories.data ?? []).slice(0, 5).map((c) => (
                 <Link
                   key={c.id}
@@ -135,8 +135,17 @@ export default function HomePage() {
               </li>
             </ul>
           </div>
-          <div className="hidden sm:block">
+          <div className="animate-fade-up animate-delay-2 hidden sm:block">
             <HeroCollage products={feed.data?.featured} />
+            <div className="mt-4 flex items-center justify-between gap-3 px-1">
+              <div>
+                <p className="text-text text-sm font-semibold">A better way to browse local</p>
+                <p className="text-muted text-xs">Fresh listings, real sellers, zero noise.</p>
+              </div>
+              <Link to="/marketplace" className="text-primary inline-flex items-center gap-1 text-sm font-semibold hover:underline">
+                Explore <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -214,8 +223,9 @@ export default function HomePage() {
         </>
       )}
 
-      <section className="container-app mt-20">
-        <div className="bg-primary text-primary-fg grid items-center gap-8 overflow-hidden rounded-3xl px-6 py-10 sm:px-12 sm:py-14 lg:grid-cols-[1.4fr_1fr]">
+      <section className="container-app mt-20 mb-4">
+        <div className="bg-primary text-primary-fg relative grid items-center gap-8 overflow-hidden rounded-[2rem] px-6 py-10 shadow-lg sm:px-12 sm:py-14 lg:grid-cols-[1.4fr_1fr]">
+          <div className="pointer-events-none absolute -right-16 -bottom-24 size-72 rounded-full border-[32px] border-primary-fg/10" aria-hidden="true" />
           <div>
             <Store className="size-8 opacity-90" aria-hidden="true" />
             <h2 className="mt-4 text-2xl font-semibold sm:text-3xl">

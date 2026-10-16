@@ -57,8 +57,8 @@ function IconLink({
       aria-label={label}
       className={({ isActive }) =>
         cn(
-          'text-text hover:bg-surface-2 relative inline-flex size-10 items-center justify-center rounded-lg transition-colors',
-          isActive && 'bg-surface-2 text-primary',
+          'text-text hover:bg-surface-2 relative inline-flex size-10 items-center justify-center rounded-xl transition-[background-color,color,transform] duration-200 hover:-translate-y-0.5',
+          isActive && 'bg-primary-soft text-primary',
         )
       }
     >
@@ -159,14 +159,14 @@ export function Navbar() {
       </a>
       <div className="container-app flex h-16 items-center gap-3">
         <Logo className="mr-1 shrink-0" />
-        <nav aria-label="Primary" className="hidden items-center gap-0.5 lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           <NavLink to="/marketplace" className={navLink}>
             Marketplace
           </NavLink>
           <CategoriesMenu />
         </nav>
 
-        <SearchBar className="mx-2 hidden flex-1 md:block lg:mx-6" />
+        <SearchBar className="mx-2 hidden flex-1 md:block lg:mx-8" />
         <div className="flex-1 md:hidden" />
 
         <div className="flex items-center gap-0.5">

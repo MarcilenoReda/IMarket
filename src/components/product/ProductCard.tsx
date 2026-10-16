@@ -16,8 +16,8 @@ export const ProductCard = memo(function ProductCard({
 }) {
   const soldOut = product.quantity === 0;
   return (
-    <article className="group relative flex flex-col">
-      <div className="border-border bg-surface-2 relative aspect-square overflow-hidden rounded-xl border">
+    <article className="group relative flex flex-col transition-transform duration-300 ease-out hover:-translate-y-1">
+      <div className="border-border bg-surface-2 relative aspect-square overflow-hidden rounded-2xl border shadow-sm transition-[box-shadow,border-color] duration-300 group-hover:border-border-strong group-hover:shadow-md">
         {product.image ? (
           <img
             src={product.image.url}
@@ -26,7 +26,7 @@ export const ProductCard = memo(function ProductCard({
             decoding="async"
             width={600}
             height={600}
-            className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
           />
         ) : (
           <div className="text-faint flex size-full items-center justify-center">
@@ -34,14 +34,14 @@ export const ProductCard = memo(function ProductCard({
           </div>
         )}
         {soldOut && (
-          <span className="bg-text/85 text-bg absolute top-3 left-3 rounded-full px-2.5 py-1 text-xs font-medium">
+          <span className="bg-text/90 text-bg absolute top-3 left-3 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm">
             Sold out
           </span>
         )}
         <FavoriteButton productId={product.id} className="absolute top-3 right-3" />
       </div>
       <div className="mt-3 flex flex-1 flex-col gap-1 px-0.5">
-        <div className="text-muted flex items-center gap-2 text-xs">
+        <div className="text-muted flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.08em]">
           <span>{product.category.name}</span>
           <span aria-hidden="true">·</span>
           <span>{CONDITION_LABELS[product.condition]}</span>
@@ -54,7 +54,7 @@ export const ProductCard = memo(function ProductCard({
             {product.title}
           </Link>
         </h3>
-        <p className="font-display tabular text-base font-semibold">{formatPrice(product.price)}</p>
+        <p className="font-display tabular text-lg font-semibold tracking-tight">{formatPrice(product.price)}</p>
         <div className="text-muted mt-auto flex items-center justify-between gap-2 pt-1 text-xs">
           <RatingSummary
             average={product.rating.average}
