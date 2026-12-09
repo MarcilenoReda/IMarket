@@ -73,7 +73,7 @@ function HeroCollage({ products }: { products: ProductCardDTO[] | undefined }) {
           />
           <span className="bg-surface/90 absolute inset-x-2 bottom-2 flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs shadow-sm backdrop-blur">
             <span className="truncate font-medium">{p.title}</span>
-            <span className="tabular shrink-0 font-semibold">₱{p.price.toLocaleString()}</span>
+            <span className="tabular shrink-0 font-semibold">{formatPrice(p.price)}</span>
           </span>
         </Link>
       ))}
@@ -85,7 +85,7 @@ export default function HomePage() {
   usePageMeta({
     title: '',
     description:
-      'Discover new and pre-loved products from local sellers across Mindanao. Search, chat with sellers and check out securely on MarketHub.',
+      'اكتشف منتجات جديدة وحرفية من بائعين محليين. تصفح، تواصل مع البائعين واضمن الدفع بأمان.',
   });
   const { user, isSeller } = useAuth();
   const feed = useQuery({

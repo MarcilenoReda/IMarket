@@ -191,7 +191,7 @@ export function ProductForm({
       <Card>
         <CardHeader title="Pricing & inventory" />
         <div className="grid gap-4 p-5 sm:grid-cols-3">
-          <Field label="Price (₱)" htmlFor="p-price" error={errors.price?.message} required>
+          <Field label="Price (ج.م)" htmlFor="p-price" error={errors.price?.message} required>
             <Input
               {...a('price')}
               type="number"
@@ -222,7 +222,7 @@ export function ProductForm({
             error={errors.location?.message}
             hint="Defaults to your store location"
           >
-            <Input {...a('location')} placeholder="e.g. Davao City" {...register('location')} />
+            <Input {...a('location')} placeholder="e.g. Cairo" {...register('location')} />
           </Field>
           <div className="sm:col-span-3">
             <Checkbox

@@ -38,7 +38,7 @@ export function ContactSellerDialog({
       open={open}
       onClose={onClose}
       title={`Message ${storeName}`}
-      description="Ask about condition, meet-up or delivery. Keep payments on MarketHub."
+      description="Ask about condition, meet-up or delivery. Keep payments on IMarket."
       footer={
         <>
           <Button variant="outline" onClick={onClose}>

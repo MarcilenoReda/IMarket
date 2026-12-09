@@ -10,7 +10,7 @@ export function Footer() {
         <div className="lg:col-span-2">
           <Link to="/" className="inline-flex items-center gap-2">
             <LogoMark />
-            <span className="font-display text-lg font-semibold">MarketHub</span>
+            <span className="font-display text-lg font-semibold">IMarket</span>
           </Link>
           <p className="text-muted mt-3 max-w-xs text-sm">
             A local marketplace for buying and selling new and pre-loved things with people near
@@ -86,9 +86,9 @@ export function Footer() {
       <div className="border-border border-t">
         <div className="container-app text-faint flex flex-col gap-2 py-5 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} MarketHub. Built with React, Hono, Prisma &amp; PostgreSQL.
+            © {new Date().getFullYear()} IMarket. Built by Marcileno Reda / JoyCoders · marcileno.vercel.app
           </p>
-          <p>Made in Davao, Philippines</p>
+          <p>Made in Egypt</p>
         </div>
       </div>
     </footer>

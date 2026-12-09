@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { cn } from '@/lib/cn';
 
-/** MarketHub mark: a storefront awning over a doorway. */
+/** IMarket mark: a storefront awning over a doorway. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={cn('size-8', className)}>
@@ -21,10 +21,10 @@ export function Logo({ className }: { className?: string }) {
     <Link
       to="/"
       className={cn('flex items-center gap-2 rounded-lg', className)}
-      aria-label="MarketHub home"
+      aria-label="IMarket home"
     >
       <LogoMark />
-      <span className="font-display text-lg font-semibold tracking-tight">MarketHub</span>
+      <span className="font-display text-lg font-semibold tracking-tight">IMarket</span>
     </Link>
   );
 }

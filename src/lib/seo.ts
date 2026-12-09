@@ -8,9 +8,9 @@ interface Meta {
   noIndex?: boolean;
 }
 
-const SITE = 'MarketHub';
+const SITE = 'IMarket';
 const DEFAULT_DESCRIPTION =
-  'MarketHub is a local marketplace to discover pre-loved and new products from sellers near you.';
+  'IMarket is a local marketplace to discover pre-loved and new products from sellers near you.';
 
 function setMeta(attr: 'name' | 'property', key: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);

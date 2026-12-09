@@ -1,23 +1,23 @@
-const currency = new Intl.NumberFormat('en-PH', {
+const currency = new Intl.NumberFormat('en-EG', {
   style: 'currency',
-  currency: 'PHP',
+  currency: 'EGP',
   maximumFractionDigits: 2,
   minimumFractionDigits: 0,
 });
-const compact = new Intl.NumberFormat('en-PH', { notation: 'compact', maximumFractionDigits: 1 });
-const dateFmt = new Intl.DateTimeFormat('en-PH', {
+const compact = new Intl.NumberFormat('en-EG', { notation: 'compact', maximumFractionDigits: 1 });
+const dateFmt = new Intl.DateTimeFormat('en-EG', {
   month: 'short',
   day: 'numeric',
   year: 'numeric',
 });
-const dateTimeFmt = new Intl.DateTimeFormat('en-PH', {
+const dateTimeFmt = new Intl.DateTimeFormat('en-EG', {
   month: 'short',
   day: 'numeric',
   year: 'numeric',
   hour: 'numeric',
   minute: '2-digit',
 });
-const monthYear = new Intl.DateTimeFormat('en-PH', { month: 'long', year: 'numeric' });
+const monthYear = new Intl.DateTimeFormat('en-EG', { month: 'long', year: 'numeric' });
 
 export const formatPrice = (value: number) => currency.format(value);
 export const formatCompact = (value: number) => compact.format(value);

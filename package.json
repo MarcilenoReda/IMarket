@@ -1,8 +1,8 @@
 {
-  "name": "markethub",
+  "name": "IMarket",
   "version": "1.0.0",
   "private": true,
-  "description": "MarketHub — a full-stack local marketplace built with React, Hono, Prisma and PostgreSQL.",
+  "description": "IMarket — a full-stack local marketplace built with React, Hono, Prisma and PostgreSQL.",
   "type": "module",
   "engines": {
     "node": ">=20"

@@ -58,9 +58,9 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
 
 /** Shipping is charged per seller order (each seller ships separately). */
 export const SHIPPING = {
-  flatFeePerSeller: 99,
-  freeShippingThreshold: 2500,
-  currency: 'PHP',
+  flatFeePerSeller: 100, // Adjusted for EGP
+  freeShippingThreshold: 5000,
+  currency: 'EGP',
 } as const;
 
 export function shippingFeeFor(sellerSubtotal: number): number {

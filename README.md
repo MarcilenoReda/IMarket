@@ -1,6 +1,6 @@
-# MarketHub
+# IMarket
 
-MarketHub is a full-stack local marketplace. People can browse and search products, save favorites, message sellers, check out with a simulated payment, and follow their orders. Any user can open a store and manage listings, inventory and orders from a seller dashboard. Admins moderate users, stores, products, orders and categories, and see platform reports.
+IMarket is a full-stack local marketplace. People can browse and search products, save favorites, message sellers, check out with a simulated payment, and follow their orders. Any user can open a store and manage listings, inventory and orders from a seller dashboard. Admins moderate users, stores, products, orders and categories, and see platform reports.
 
 Everything the UI shows comes from PostgreSQL through a typed REST API. The app has no static mock arrays, and the dashboards don't use hardcoded numbers.
 
@@ -57,7 +57,7 @@ Everything the UI shows comes from PostgreSQL through a typed REST API. The app 
 ## Architecture
 
 ```
-markethub/
+imarket/
 ├── api/index.ts          # Vercel Function entry – wraps the Hono app
 ├── server/               # Backend (framework-agnostic Hono app)
 │   ├── app.ts            # Route mounting, CORS, security headers, error handler
@@ -115,8 +115,8 @@ The main models are `User`, `Session`, `PasswordResetToken`, `SellerProfile`, `C
 Requirements: Node.js 20+ and PostgreSQL 14+ (local or a Neon/Supabase dev branch).
 
 ```bash
-git clone https://github.com/jazsajonia-pixel/markethub.git
-cd markethub
+git clone https://github.com/MarcilenoReda/IMarket.git
+cd IMarket
 npm install                 # also runs `prisma generate`
 cp .env.example .env        # then fill in DATABASE_URL, DIRECT_URL and AUTH_SECRET
 npm run db:migrate          # apply migrations

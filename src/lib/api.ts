@@ -72,7 +72,7 @@ async function raw<T>(
     throw new ApiError(
       0,
       'NETWORK_ERROR',
-      'Could not reach MarketHub. Check your connection and try again.',
+      'Could not reach IMarket. Check your connection and try again.',
     );
   }
 
