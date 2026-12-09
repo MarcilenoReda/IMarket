@@ -84,6 +84,6 @@ export default function LoginPage() {
           Sign in
         </Button>
       </form>
-          </AuthCard>
+    </AuthCard>
   );
 }

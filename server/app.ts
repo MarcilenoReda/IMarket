@@ -4,7 +4,6 @@ import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
 import { requestId } from 'hono/request-id';
 import { LIMITS } from '../shared/constants.js';
-import { isProduction } from './env.js';
 import { AppError } from './lib/errors.js';
 import { logger } from './lib/logger.js';
 import { prisma } from './lib/prisma.js';
@@ -148,7 +147,8 @@ export function createApp() {
           code: 'INTERNAL_ERROR',
           message: 'Something went wrong on our side. Please try again.',
           // Stack traces are never returned in production.
-          ...(!isProduction() && err instanceof Error && { debug: err.message }),
+          ...(process.env.NODE_ENV !== 'production' &&
+            err instanceof Error && { debug: err.message }),
         },
       },
       500,

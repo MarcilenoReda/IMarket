@@ -12,6 +12,8 @@ function allowedOrigins(): string[] {
   const origins = [new URL(APP_URL).origin, ...extra];
   if (process.env.VERCEL_URL) origins.push(`https://${process.env.VERCEL_URL}`);
   if (process.env.VERCEL_BRANCH_URL) origins.push(`https://${process.env.VERCEL_BRANCH_URL}`);
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL)
+    origins.push(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
   return origins;
 }
 

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { checkout } from './checkout.service.js';
 import { prisma } from '../lib/prisma.js';
 import { setupTestDb, createTestUserData, createTestSellerProfileData, createTestAdminData, createTestCategory, createTestProduct, createTestOrder, cleanupTestData } from '../test/setup.js';
@@ -8,8 +8,6 @@ describe('Checkout Service', () => {
   let buyerId: string;
   let seller1Id: string;
   let seller2Id: string;
-  let seller1UserId: string;
-  let seller2UserId: string;
   let categoryId: string;
   let product1Id: string;
   let product2Id: string;
@@ -35,7 +33,6 @@ describe('Checkout Service', () => {
       },
       include: { sellerProfile: true },
     });
-    seller1UserId = seller1.id;
     seller1Id = seller1.sellerProfile!.id;
 
     // Create seller 2
@@ -48,7 +45,6 @@ describe('Checkout Service', () => {
       },
       include: { sellerProfile: true },
     });
-    seller2UserId = seller2.id;
     seller2Id = seller2.sellerProfile!.id;
 
     // Create category
@@ -237,11 +233,8 @@ describe('Checkout Service', () => {
 describe('Seller access control', () => {
   let seller1Id: string;
   let seller2Id: string;
-  let seller1UserId: string;
-  let seller2UserId: string;
   let categoryId: string;
   let productId: string;
-  let orderId: string;
   let buyerId: string;
 
   beforeAll(async () => {
@@ -257,7 +250,6 @@ describe('Seller access control', () => {
       },
       include: { sellerProfile: true },
     });
-    seller1UserId = seller1.id;
     seller1Id = seller1.sellerProfile!.id;
 
     // Create seller 2
@@ -270,7 +262,6 @@ describe('Seller access control', () => {
       },
       include: { sellerProfile: true },
     });
-    seller2UserId = seller2.id;
     seller2Id = seller2.sellerProfile!.id;
 
     // Create category
@@ -288,7 +279,7 @@ describe('Seller access control', () => {
     buyerId = buyer.id;
 
     // Create address for buyer
-    const address = await prisma.address.create({
+    await prisma.address.create({
       data: {
         userId: buyerId,
         label: 'Home',
@@ -304,10 +295,9 @@ describe('Seller access control', () => {
     });
 
     // Create order for seller 1
-    const order = await createTestOrder(seller1Id, buyerId, productId, undefined, {
+    await createTestOrder(seller1Id, buyerId, productId, undefined, {
       total: 1000,
     });
-    orderId = order.id;
   });
 
   afterAll(async () => {
@@ -354,7 +344,6 @@ describe('Admin access control', () => {
   let adminId: string;
   let normalUserId: string;
   let sellerUserId: string;
-  let sellerId: string;
 
   beforeAll(async () => {
     await setupTestDb();
@@ -382,7 +371,6 @@ describe('Admin access control', () => {
       include: { sellerProfile: true },
     });
     sellerUserId = seller.id;
-    sellerId = seller.sellerProfile!.id;
   });
 
   afterAll(async () => {

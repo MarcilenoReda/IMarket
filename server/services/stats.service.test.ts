@@ -4,7 +4,6 @@ import { setupTestDb, createTestUserData, createTestSellerProfileData, createTes
 
 describe('Stats Service - Date Filter Bug', () => {
   let sellerId: string;
-  let adminId: string;
   let buyerId: string;
   let productId: string;
 
@@ -24,10 +23,9 @@ describe('Stats Service - Date Filter Bug', () => {
     sellerId = seller.sellerProfile!.id;
 
     // Create an admin
-    const admin = await prisma.user.create({
+    await prisma.user.create({
       data: createTestAdminData(),
     });
-    adminId = admin.id;
 
     // Create a buyer
     const buyer = await prisma.user.create({
