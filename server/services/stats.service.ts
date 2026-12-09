@@ -38,9 +38,15 @@ async function dailySeries(opts: {
   return rows.map((r) => ({ date: r.date, value: Number(r.value) }));
 }
 
+function dateFilter(days: number) {
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  return { createdAt: { gte: since } };
+}
+
 export async function sellerStats(sellerId: string, days = 30): Promise<SellerStatsDTO> {
   const notCancelled = { sellerId, status: { not: 'CANCELLED' as const } };
-  const sellerFilter = Prisma.sql`AND t."sellerId" = ${sellerId}::uuid AND t."status" <> 'CANCELLED'`;
+  const dateWhere = dateFilter(days);
+  const notCancelledWithDate = { ...notCancelled, ...dateWhere };
 
   const [
     revenueAgg,
@@ -57,12 +63,12 @@ export async function sellerStats(sellerId: string, days = 30): Promise<SellerSt
     orders,
     rating,
   ] = await Promise.all([
-    prisma.order.aggregate({ where: notCancelled, _sum: { total: true } }),
-    prisma.order.count({ where: notCancelled }),
+    prisma.order.aggregate({ where: notCancelledWithDate, _sum: { total: true } }),
+    prisma.order.count({ where: notCancelledWithDate }),
     prisma.order.count({
-      where: { sellerId, status: { in: ['PENDING', 'CONFIRMED', 'PROCESSING'] } },
+      where: { sellerId, status: { in: ['PENDING', 'CONFIRMED', 'PROCESSING'] }, ...dateWhere },
     }),
-    prisma.orderItem.aggregate({ where: { order: notCancelled }, _sum: { quantity: true } }),
+    prisma.orderItem.aggregate({ where: { order: notCancelledWithDate }, _sum: { quantity: true } }),
     prisma.product.count({ where: { sellerId, deletedAt: null } }),
     prisma.product.count({ where: { sellerId, deletedAt: null, isActive: true } }),
     prisma.product.findMany({
@@ -81,13 +87,13 @@ export async function sellerStats(sellerId: string, days = 30): Promise<SellerSt
     }),
     prisma.orderItem.groupBy({
       by: ['productId', 'productTitle'],
-      where: { order: notCancelled },
+      where: { order: notCancelledWithDate },
       _sum: { quantity: true, lineTotal: true },
       orderBy: { _sum: { quantity: 'desc' } },
       take: 5,
     }),
     prisma.order.findMany({
-      where: { sellerId },
+      where: { sellerId, ...dateWhere },
       include: orderSummaryInclude,
       orderBy: { createdAt: 'desc' },
       take: 6,
@@ -96,9 +102,9 @@ export async function sellerStats(sellerId: string, days = 30): Promise<SellerSt
       table: 'Order',
       valueExpr: `COALESCE(SUM(t."total"), 0)::float`,
       days,
-      where: sellerFilter,
+      where: Prisma.sql`AND t."sellerId" = ${sellerId}::uuid AND t."status" <> 'CANCELLED'`,
     }),
-    dailySeries({ table: 'Order', valueExpr: `COUNT(t."id")::int`, days, where: sellerFilter }),
+    dailySeries({ table: 'Order', valueExpr: `COUNT(t."id")::int`, days, where: Prisma.sql`AND t."sellerId" = ${sellerId}::uuid AND t."status" <> 'CANCELLED'` }),
     sellerRating(sellerId),
   ]);
 
@@ -130,6 +136,10 @@ export async function sellerStats(sellerId: string, days = 30): Promise<SellerSt
 }
 
 export async function adminStats(days = 30): Promise<AdminStatsDTO> {
+  const dateWhere = dateFilter(days);
+  const notCancelled = { status: { not: 'CANCELLED' as const } };
+  const notCancelledWithDate = { ...notCancelled, ...dateWhere };
+
   const [
     totalUsers,
     totalSellers,
@@ -149,8 +159,8 @@ export async function adminStats(days = 30): Promise<AdminStatsDTO> {
     prisma.sellerProfile.count(),
     prisma.product.count({ where: { deletedAt: null } }),
     prisma.product.count({ where: { deletedAt: null, isActive: true } }),
-    prisma.order.count(),
-    prisma.order.aggregate({ where: { status: { not: 'CANCELLED' } }, _sum: { total: true } }),
+    prisma.order.count({ where: notCancelledWithDate }),
+    prisma.order.aggregate({ where: notCancelledWithDate, _sum: { total: true } }),
     dailySeries({ table: 'User', valueExpr: `COUNT(t."id")::int`, days }),
     dailySeries({
       table: 'Product',
@@ -163,12 +173,13 @@ export async function adminStats(days = 30): Promise<AdminStatsDTO> {
       orderBy: { sortOrder: 'asc' },
       select: { name: true, _count: { select: { products: { where: { deletedAt: null } } } } },
     }),
-    prisma.order.groupBy({ by: ['status'], _count: { _all: true } }),
+    prisma.order.groupBy({ by: ['status'], _count: { _all: true }, where: dateWhere }),
     prisma.user.findMany({ orderBy: { createdAt: 'desc' }, take: 6, select: adminUserSelect }),
     prisma.order.findMany({
       orderBy: { createdAt: 'desc' },
       take: 6,
       include: orderSummaryInclude,
+      where: dateWhere,
     }),
   ]);
   return {
