@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import process from 'node:process';
 import { env } from '../../env.js';
 import { Errors } from '../../lib/errors.js';
 import { logger } from '../../lib/logger.js';

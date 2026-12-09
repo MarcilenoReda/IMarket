@@ -21,16 +21,17 @@ type SummaryOrder = Prisma.OrderGetPayload<{ include: typeof orderSummaryInclude
 type DetailOrder = Prisma.OrderGetPayload<{ include: typeof orderDetailInclude }>;
 
 export function toOrderSummary(o: SummaryOrder | DetailOrder): OrderSummaryDTO {
+  const items: ReadonlyArray<{ quantity: number; productImage: string | null }> = o.items;
   return {
     id: o.id,
     orderNumber: o.orderNumber,
     status: o.status,
     total: toNumber(o.total),
-    itemCount: o.items.reduce((n, i) => n + i.quantity, 0),
+    itemCount: items.reduce((n, i) => n + i.quantity, 0),
     createdAt: o.createdAt.toISOString(),
     seller: o.seller,
     buyer: o.buyer,
-    previewImages: o.items
+    previewImages: items
       .map((i) => i.productImage)
       .filter((u): u is string => Boolean(u))
       .slice(0, 3),
