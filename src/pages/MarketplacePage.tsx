@@ -130,7 +130,7 @@ export default function MarketplacePage() {
     chips.push({ label: activeCategory.name, clear: () => update({ category: undefined }) });
   if (filters.minPrice !== undefined || filters.maxPrice !== undefined)
     chips.push({
-      label: `₱${filters.minPrice ?? 0} – ${filters.maxPrice !== undefined ? `₱${filters.maxPrice}` : 'any'}`,
+      label: `ج.م${filters.minPrice ?? 0} – ${filters.maxPrice !== undefined ? `ج.م${filters.maxPrice}` : 'any'}`,
       clear: () => update({ minPrice: undefined, maxPrice: undefined }),
     });
   (filters.condition ?? []).forEach((c) =>

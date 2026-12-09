@@ -14,7 +14,7 @@ export const safeNext = (next: string | null) =>
   next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
 
 export default function LoginPage() {
-  usePageMeta({ title: 'Sign in', description: 'Sign in to your MarketHub account.' });
+  usePageMeta({ title: 'Sign in', description: 'Sign in to your IMarket account.' });
   const { login } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -44,7 +44,7 @@ export default function LoginPage() {
       description="Sign in to buy, sell and manage your orders."
       footer={
         <>
-          New to MarketHub?{' '}
+          New to IMarket?{' '}
           <Link
             to={`/register${params.get('next') ? `?next=${encodeURIComponent(params.get('next')!)}` : ''}`}
             className="text-primary font-medium hover:underline"
@@ -84,12 +84,6 @@ export default function LoginPage() {
           Sign in
         </Button>
       </form>
-      <p className="bg-surface-2 text-muted mt-6 rounded-lg px-3 py-2.5 text-xs">
-        Demo: <span className="text-text font-medium">jamie@markethub.dev</span> (buyer),{' '}
-        <span className="text-text font-medium">maria@markethub.dev</span> (seller) or{' '}
-        <span className="text-text font-medium">admin@markethub.dev</span> — password{' '}
-        <span className="text-text font-mono">MarketHub123</span>
-      </p>
-    </AuthCard>
+          </AuthCard>
   );
 }

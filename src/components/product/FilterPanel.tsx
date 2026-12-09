@@ -92,7 +92,7 @@ export function FilterPanel({ values, categories, onChange, onReset }: Props) {
         )}
       </Section>
 
-      <Section title="Price (₱)">
+      <Section title="Price (ج.م)">
         <form onSubmit={applyPrice} className="space-y-3" noValidate>
           <div className="flex items-center gap-2">
             <label className="sr-only" htmlFor="minPrice">

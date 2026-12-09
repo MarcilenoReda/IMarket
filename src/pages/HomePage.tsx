@@ -11,6 +11,7 @@ import { ButtonLink, ErrorState, Skeleton } from '@/components/ui';
 import { CategoryIcon } from '@/components/product/CategoryIcon';
 import { ProductGrid, ProductGridSkeleton } from '@/components/product/ProductGrid';
 import { SearchBar } from '@/components/product/SearchBar';
+import { formatPrice } from '@/lib/format';
 
 function Section({
   title,

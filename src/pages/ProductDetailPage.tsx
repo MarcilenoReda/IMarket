@@ -235,9 +235,7 @@ export default function ProductDetailPage() {
             )}
             <ul className="border-border text-muted mt-5 space-y-2 border-t pt-4 text-sm">
               <li className="flex items-center gap-2">
-                <Truck className="size-4 shrink-0" aria-hidden="true" /> ₱
-                {SHIPPING.flatFeePerSeller} shipping · free on orders from this seller over ₱
-                {SHIPPING.freeShippingThreshold.toLocaleString()}
+                <Truck className="size-4 shrink-0" aria-hidden="true" /> {formatPrice(SHIPPING.flatFeePerSeller)} shipping · free on orders from this seller over {formatPrice(SHIPPING.freeShippingThreshold)}
               </li>
               <li className="flex items-center gap-2">
                 <ShieldCheck className="size-4 shrink-0" aria-hidden="true" /> Orders are tracked
